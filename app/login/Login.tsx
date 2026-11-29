@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSignIn } from "@clerk/nextjs/legacy";
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
@@ -31,16 +31,34 @@ export default function LoginPage() {
   };
 
    // ⭐ Redirect authenticated users away from login
-  if (userLoaded && isSignedIn) {
+  useEffect(() => {
+  if (userLoaded && isSignedIn) { 
     // router.push("/");
     router.push("/admin/stats");
-    return null;
+    // return null;
   }
+}, [userLoaded, isSignedIn, router]);  
 
 //  console.log("CUSTOM LOGIN PAGE RENDERED");
 
   const onSubmit = async(e: React.SyntheticEvent<HTMLFormElement>) => {
   e.preventDefault();
+
+// Prevent rendering the form while Clerk is still loading
+  if (!userLoaded) {
+    return (
+      <Wrapper className="full-page">
+        <div className="bg-white/50 p-8 rounded-lg shadow-lg max-w-md mx-auto">
+          Loading...
+        </div>
+      </Wrapper>
+    );
+  }
+
+  // Prevent login form flash while redirecting
+  if (isSignedIn) {
+    return null;
+  }
 
     if (!isLoaded || !signIn) {
       toast.error("Clerk is still loading");
